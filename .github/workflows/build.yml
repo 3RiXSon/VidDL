@@ -2,10 +2,14 @@ name: Build VidDL (IPA + Sileo repo)
 on:
   push: { branches: [main] }
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: "Mac build machine label (e.g. macos-15, macos-latest)"
+        default: macos-15
 permissions: { contents: write, pages: write, id-token: write }
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ${{ inputs.mac_runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
       - name: Build app
@@ -56,3 +60,26 @@ jobs:
     environment: { name: github-pages }
     steps:
       - uses: actions/deploy-pages@v4
+  explain-failure:
+    needs: build
+    if: ${{ always() && (needs.build.result == 'cancelled' || needs.build.result == 'failure') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain why the Mac build stopped
+        env:
+          RESULT: ${{ needs.build.result }}
+          RUNNER: ${{ inputs.mac_runner || 'macos-15' }}
+        run: |
+          {
+            echo "## VidDL build did not finish"
+            echo ""
+            echo "Mac build job result: **$RESULT** (machine: \`$RUNNER\`)."
+            echo ""
+            echo "If it was cancelled within seconds with no steps run, GitHub refused to start the Mac machine."
+            echo "Typical annotation: *The configuration '...' is not supported*."
+            echo ""
+            echo "Fix: run again from Actions -> Build VidDL -> Run workflow and choose a different machine (macos-15 or macos-latest),"
+            echo "or add a payment method under GitHub Settings -> Billing and licensing, or ask GitHub Support to enable macOS runners."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=Mac build machine unavailable::Build job $RESULT on '$RUNNER'. GitHub did not start the Mac machine. See the run summary for how to fix it."
+          exit 1
