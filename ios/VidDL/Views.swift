@@ -12,7 +12,7 @@ struct HomeView: View {
     @State var error: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section("Video link") {
                     TextField("Paste a YouTube, Instagram, Vimeo… link", text: $link)
@@ -37,6 +37,7 @@ struct HomeView: View {
             }
             .navigationTitle("VidDL")
         }
+        .navigationViewStyle(.stack)
     }
 
     func fetch() async {
@@ -54,7 +55,7 @@ struct DownloadsView: View {
     @State var toast: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 ForEach(manager.items) { item in
                     VStack(alignment: .leading, spacing: 6) {
@@ -84,6 +85,7 @@ struct DownloadsView: View {
             .sheet(item: $convertItem) { ConvertView(item: $0) }
             .alert(toast ?? "", isPresented: Binding(get: { toast != nil }, set: { if !$0 { toast = nil } })) { Button("OK") {} }
         }
+        .navigationViewStyle(.stack)
     }
 
     func saveToPhotos(_ item: DownloadItem) {
@@ -107,7 +109,7 @@ struct ConvertView: View {
     @State var result: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Picker("Convert to", selection: $target) { ForEach(Converter.Target.allCases) { Text($0.rawValue.uppercased()).tag($0) } }
                     .pickerStyle(.segmented)
@@ -117,6 +119,7 @@ struct ConvertView: View {
             }
             .navigationTitle("Convert").toolbar { Button("Done") { dismiss() } }
         }
+        .navigationViewStyle(.stack)
     }
 
     func run() async {
@@ -135,7 +138,7 @@ struct SettingsView: View {
     @AppStorage("apiURL") var apiURL = ""
     @AppStorage("apiKey") var apiKey = ""
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section(footer: Text("Off by default. Turn on to allow adult video sites.")) { Toggle("Allow adult content (18+)", isOn: $allowAdult) }
                 Section(header: Text("Video finder server"), footer: Text("A cobalt-compatible server lets VidDL read YouTube, Instagram, Vimeo, Dailymotion, TikTok and more. Without it, only direct video links and simple pages work.")) {
@@ -145,6 +148,7 @@ struct SettingsView: View {
                 Section { Text("Downloads continue when the app is closed or the screen is locked, and resume after network loss or a restart.").font(.footnote) }
             }.navigationTitle("Settings")
         }
+        .navigationViewStyle(.stack)
     }
 }
 
