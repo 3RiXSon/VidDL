@@ -29,6 +29,7 @@ jobs:
             D=out/deb-$ARCH; mkdir -p $D/DEBIAN
             sed "s/ARCH/$ARCH/" packaging/control > $D/DEBIAN/control
             cp packaging/postinst $D/DEBIAN/
+            chmod 755 $D/DEBIAN/postinst
             if [ $ARCH = iphoneos-arm64 ]; then P=$D/var/jb/Applications; sed -i '' 's#file:///Applications#file:///var/jb/Applications#' $D/DEBIAN/control; else P=$D/Applications; fi
             mkdir -p $P && cp -R out/Payload/VidDL.app $P/
             dpkg-deb -Zgzip -b $D out/com.rixtasy.viddl_1.0.0_$ARCH.deb
